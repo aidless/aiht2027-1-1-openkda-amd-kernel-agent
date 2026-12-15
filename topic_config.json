@@ -1,0 +1,21 @@
+{
+  "code": "1.1",
+  "title": "面向 AMD 的开源多后端 Kernel Design Agent（OpenKDA）",
+  "direction": "方向一 · Infra 系统与异构算力",
+  "required_packages": [
+    "torch",
+    "triton",
+    "sglang"
+  ],
+  "required_commands": [
+    "git",
+    "docker"
+  ],
+  "required_paths": [
+    "data/amd_results"
+  ],
+  "hardware_notes": [
+    "AMD Strix Halo 或 R9700 算力（待向 Mentor 确认获取方式）",
+    "本机只有 NVIDIA 笔记本 GPU，不能代替 AMD 实测"
+  ]
+}
