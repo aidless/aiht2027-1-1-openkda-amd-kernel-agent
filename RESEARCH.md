@@ -68,3 +68,11 @@
 - 判据硬门：接口清单与上游实际导出符号逐项对齐（缺口列明）；冒烟脚本重复跑出同一误差记录（max abs diff、容差通过率）。本步不判 AMD 性能。
 - 当前阻塞/下一步：AMD 算力（Strix Halo/R9700+ROCm）与确切仓/commit 待 Mentor 定版。
 - 依据：本地五簇深挖档案 `aiht2027-research/dossiers/systems-hardware-cluster.md §2.1`（外部数字仅引用其中已核验标注者，未核实项不得引用）。本节是研究设计回写，不代表核心原型已完成。
+
+## 本轮实测（2026-12-16 全做批次二）
+
+- 上游取证（本机 curl 实测）：`sgl-project/sglang` main 的 `python/sglang/kernels/kda_kernels/README.md` 已取回并落盘快照 `data/upstream/kda_kernels_README.md`（2823 bytes，sha256 前16位 `d0ad3360c59e6a17`）；取证时 main HEAD=`ae320d33ece3…`（`git ls-remote` 实测）；来源/哈希登记在 `data/upstream/PROVENANCE.json`。GitHub contents 目录 API 当日返回 403（rate limit），jsDelivr 清单未含该路径——目录级清单如实记 unavailable，未编造文件名。
+- 接口清单解析（`src/interface_inventory.py`）：原文实际登记后端枚举 CUDA/Triton/CuTe DSL/CUTLASS、GPU 目标 SM120/SM121/SM12x/gfx950、表格 10 行算子族、实现文件 16 个；README 无函数签名，签名线索记 None 待定版源码核对。本仓期望清单 13 条（来源逐条标注）与上游文本对齐覆盖 13/13；无上游文本时走降级路径（覆盖率 None，非 0）。
+- 离线冒烟（`src/smoke_check.py`，不判 AMD 性能）：matmul/softmax/rmsnorm/layernorm 四算子固定种子 20261216 复算，max abs diff ∈ [0, 4.5e-16]，4/4 过 1e-9 容差；重复运行逐位一致（测试断言）。
+- 测试：`python3 -m unittest discover -s tests -v` → Ran 8 tests OK（含原 env_probe 3 个 + 新增 5 个）；demo：`python3 scripts/run_demo.py` → `results/demo.json`。
+- 未验证：无 AMD 硬件（Strix Halo/R9700+ROCm），上游正确率与 AMD 性能均未测；确切仓/commit 待 Mentor 定版后替换快照并重算覆盖。

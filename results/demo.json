@@ -1,0 +1,273 @@
+{
+  "topic": "1.1",
+  "generated_by": "scripts/run_demo.py",
+  "upstream": {
+    "repo": "sgl-project/sglang",
+    "readme_url": "https://raw.githubusercontent.com/sgl-project/sglang/main/python/sglang/kernels/kda_kernels/README.md",
+    "fetched_at": "2026-12-16",
+    "main_head_sha_at_fetch": "ae320d33ece3e9df38b74895810b3fc8642cabc8",
+    "snapshot_sha256": "d0ad3360c59e6a172ed562b5bf04bf0d5cc384a3a995e6ed3a9d9dfc217214af",
+    "snapshot_sha256_prefix16": "d0ad3360c59e6a17",
+    "used_text_sha256": "d0ad3360c59e6a172ed562b5bf04bf0d5cc384a3a995e6ed3a9d9dfc217214af",
+    "used_text_source": "snapshot",
+    "fetch_attempt_note": "未尝试实时取（默认离线可复现）",
+    "dir_listing_status": {
+      "status": "unavailable",
+      "detail": "GitHub contents API 返回 403 rate limit（2026-12-16）；jsDelivr flat 清单未包含 kda_kernels 路径，未能补齐目录清单。目录级核对留待 API 额度恢复或 Mentor 定版后补做。"
+    }
+  },
+  "inventory": {
+    "status": "parsed_from_upstream_text",
+    "degraded": false,
+    "backends_present": [
+      "CUDA",
+      "Triton",
+      "CuTe DSL",
+      "CUTLASS"
+    ],
+    "gpu_targets_present": [
+      "SM120",
+      "SM121",
+      "SM12x",
+      "gfx950"
+    ],
+    "facade_mentioned": true,
+    "kernelbackend_kda_mentioned": true,
+    "table_row_count": 10,
+    "table_families": [
+      "Qwen3.x ModelOpt NVFP4 GEMM on SM120",
+      "ModelOpt static per-tensor FP8 small-batch dispatch on SM12x",
+      "Qwen-Image norm / residual-norm scale-shift",
+      "Cosmos3 causal Conv3D cat-pad",
+      "Diffusion residual-gate add",
+      "LTX2 QK-norm split-RoPE",
+      "FLUX.2 FP8 producer and QKV packing fusions",
+      "Kimi-K3 fused Kimi Delta Attention decode on gfx950",
+      "Qwen3.8 QSA packed-varlen decode on SM121",
+      "Kimi Delta Attention chunked prefill on gfx950"
+    ],
+    "implementation_files": [
+      "../jit/csrc/attention/kda_decode_gfx950.cu",
+      "../jit/csrc/attention/kda_prefill_gfx950.cu",
+      "causal_conv3d_cat_pad_jit.py",
+      "csrc/gemm/sm120_fp8_skinny_gemm.cuh",
+      "flux2_qkv_epilogue_jit.py",
+      "flux2_token_cat_fp8_triton.py",
+      "kda_decode_gfx950.py",
+      "kda_prefill_gfx950.py",
+      "layernorm_modulate_triton.py",
+      "ltx2_qknorm_split_rope_jit.py",
+      "norm_scale_shift_jit.py",
+      "qwen38_qsa_sm121/",
+      "qwen3x_nvfp4_gemm_sm120.py",
+      "residual_gate_add_jit.py",
+      "sm120_fp8.py",
+      "sm120_fp8_skinny_gemm_sm120.py"
+    ],
+    "signature_clue": null,
+    "signature_note": "上游 README 表格只有算子族/实现文件/来源三列，未给出函数签名；签名线索缺失，待定版源码核对。",
+    "dir_listing": {
+      "degraded": true,
+      "status": "unverified_no_dir_listing",
+      "entries": []
+    }
+  },
+  "coverage": {
+    "degraded": false,
+    "expected_total": 13,
+    "matched_count": 13,
+    "matched": [
+      "backend.cuda",
+      "backend.triton",
+      "backend.cutedsl",
+      "facade.sglang_kernels_ops",
+      "provenance.kernelbackend_kda",
+      "family.gemm",
+      "family.fp8_dispatch",
+      "family.norm_scale_shift",
+      "family.conv3d",
+      "family.residual_gate_add",
+      "family.qk_norm_split_rope",
+      "family.attention_decode",
+      "family.attention_prefill"
+    ],
+    "missing": [],
+    "coverage_ratio": 1.0
+  },
+  "expected_entries": [
+    {
+      "id": "backend.cuda",
+      "label": "CUDA 后端枚举",
+      "source": "上游 README 正文「may use CUDA, Triton, or CuTe DSL」",
+      "all_of": [
+        "CUDA"
+      ]
+    },
+    {
+      "id": "backend.triton",
+      "label": "Triton 后端枚举",
+      "source": "同上，正文后端枚举句",
+      "all_of": [
+        "Triton"
+      ]
+    },
+    {
+      "id": "backend.cutedsl",
+      "label": "CuTe DSL 后端枚举",
+      "source": "同上，正文后端枚举句",
+      "all_of": [
+        "CuTe DSL"
+      ]
+    },
+    {
+      "id": "facade.sglang_kernels_ops",
+      "label": "运行时门面 sglang.kernels.ops",
+      "source": "上游 README 正文运行时导入约束句",
+      "all_of": [
+        "sglang.kernels.ops"
+      ]
+    },
+    {
+      "id": "provenance.kernelbackend_kda",
+      "label": "KernelBackend.KDA 来源标记",
+      "source": "上游 README 正文首段来源标记句",
+      "all_of": [
+        "KernelBackend.KDA"
+      ]
+    },
+    {
+      "id": "family.gemm",
+      "label": "GEMM 算子族",
+      "source": "本仓课题维度：矩阵乘类算子；上游表格 GEMM 行",
+      "all_of": [
+        "GEMM"
+      ]
+    },
+    {
+      "id": "family.fp8_dispatch",
+      "label": "FP8 小批量分发算子族",
+      "source": "本仓课题维度：低精度分发；上游表格 FP8 行",
+      "all_of": [
+        "FP8"
+      ]
+    },
+    {
+      "id": "family.norm_scale_shift",
+      "label": "norm / residual-norm scale-shift 算子族",
+      "source": "本仓课题维度：归一化类；上游表格 norm scale-shift 行",
+      "all_of": [
+        "scale-shift"
+      ]
+    },
+    {
+      "id": "family.conv3d",
+      "label": "Conv3D 算子族",
+      "source": "本仓课题维度：卷积类；上游表格 Conv3D 行",
+      "all_of": [
+        "Conv3D"
+      ]
+    },
+    {
+      "id": "family.residual_gate_add",
+      "label": "residual-gate add 算子族",
+      "source": "本仓课题维度：门控融合类；上游表格 residual-gate 行",
+      "all_of": [
+        "residual-gate"
+      ]
+    },
+    {
+      "id": "family.qk_norm_split_rope",
+      "label": "QK-norm split-RoPE 算子族",
+      "source": "本仓课题维度：注意力前处理；上游表格 split-RoPE 行",
+      "all_of": [
+        "split-RoPE"
+      ]
+    },
+    {
+      "id": "family.attention_decode",
+      "label": "注意力 decode 算子族",
+      "source": "本仓课题维度：注意力解码；上游表格 decode 行",
+      "all_of": [
+        "decode"
+      ]
+    },
+    {
+      "id": "family.attention_prefill",
+      "label": "注意力 prefill 算子族",
+      "source": "本仓课题维度：注意力预填充；上游表格 prefill 行",
+      "all_of": [
+        "prefill"
+      ]
+    }
+  ],
+  "smoke": {
+    "scope": "framework_self_consistency_ref_vs_recount_not_upstream_kernel_not_amd_perf",
+    "seed": 20261216,
+    "op_count": 4,
+    "passed": 4,
+    "all_pass": true,
+    "results": [
+      {
+        "op_id": "matmul",
+        "inventory_entry_id": "family.gemm",
+        "inventory_note": "与期望清单条目对应",
+        "signature": "matmul(A[6x8], B[8x5]) -> [6x5]",
+        "output_shape": [
+          6,
+          5
+        ],
+        "max_abs_diff": 0.0,
+        "mean_abs_diff": 0.0,
+        "ref_max_abs": 5.75008270242988,
+        "tol": 1e-09,
+        "pass": true
+      },
+      {
+        "op_id": "softmax",
+        "inventory_entry_id": null,
+        "inventory_note": "仅框架冒烟，无上游对应条目主张",
+        "signature": "softmax(X[4x16], axis=-1) -> [4x16]",
+        "output_shape": [
+          4,
+          16
+        ],
+        "max_abs_diff": 5.551115123125783e-17,
+        "mean_abs_diff": 6.329030181884132e-18,
+        "ref_max_abs": 0.30303851089143174,
+        "tol": 1e-09,
+        "pass": true
+      },
+      {
+        "op_id": "rmsnorm",
+        "inventory_entry_id": "family.norm_scale_shift",
+        "inventory_note": "与期望清单条目对应",
+        "signature": "rmsnorm(X[4x16], W[16], eps=1e-6) -> [4x16]",
+        "output_shape": [
+          4,
+          16
+        ],
+        "max_abs_diff": 4.440892098500626e-16,
+        "mean_abs_diff": 7.47489635292975e-17,
+        "ref_max_abs": 3.652023960168343,
+        "tol": 1e-09,
+        "pass": true
+      },
+      {
+        "op_id": "layernorm",
+        "inventory_entry_id": "family.norm_scale_shift",
+        "inventory_note": "与期望清单条目对应",
+        "signature": "layernorm(X[4x16], W[16], B[16], eps=1e-5) -> [4x16]",
+        "output_shape": [
+          4,
+          16
+        ],
+        "max_abs_diff": 2.220446049250313e-16,
+        "mean_abs_diff": 1.0408340855860843e-17,
+        "ref_max_abs": 4.040610381084345,
+        "tol": 1e-09,
+        "pass": true
+      }
+    ]
+  },
+  "claims_boundary": "清单覆盖只说明「期望维度在上游文本中有据」；冒烟只验框架自一致；AMD 性能与上游正确率均未测，待 Mentor 定版 commit/仓与 AMD 算力。"
+}

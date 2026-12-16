@@ -1,0 +1,13 @@
+{
+  "upstream_repo": "sgl-project/sglang",
+  "readme_url": "https://raw.githubusercontent.com/sgl-project/sglang/main/python/sglang/kernels/kda_kernels/README.md",
+  "fetched_at": "2026-12-16",
+  "main_head_sha_at_fetch": "ae320d33ece3e9df38b74895810b3fc8642cabc8",
+  "head_sha_source": "git ls-remote https://github.com/sgl-project/sglang.git HEAD（2026-12-16 实取）",
+  "readme_sha256": "d0ad3360c59e6a172ed562b5bf04bf0d5cc384a3a995e6ed3a9d9dfc217214af",
+  "readme_bytes": 2823,
+  "dir_listing": {
+    "status": "unavailable",
+    "detail": "GitHub contents API 返回 403 rate limit（2026-12-16）；jsDelivr flat 清单未包含 kda_kernels 路径，未能补齐目录清单。目录级核对留待 API 额度恢复或 Mentor 定版后补做。"
+  }
+}
