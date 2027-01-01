@@ -15,7 +15,7 @@
     "data/amd_results"
   ],
   "hardware_notes": [
-    "AMD Strix Halo 或 R9700 算力（待向 Mentor 确认获取方式）",
+    "AMD Strix Halo、R9700 或 W7900 算力（待向 Mentor 确认获取方式）",
     "本机只有 NVIDIA 笔记本 GPU，不能代替 AMD 实测"
   ]
 }

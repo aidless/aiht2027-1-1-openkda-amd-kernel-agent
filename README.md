@@ -29,14 +29,14 @@ python3 src/env_probe.py --output results/env_probe.json
 
 ## 课题要点（官网摘要）
 
-把 KDA 的算子生成、验证与调优迁移到 AMD，在 Strix Halo 上测量算子和 SGLang 端到端加速，进阶验证使用 R9700。
+把 KDA 的算子生成、验证与调优迁移到 AMD，在 Strix Halo 上测量算子和 SGLang 端到端加速，进阶验证使用 R9700 / W7900（gfx1100）。
 
 ## 计划方法
 
 要回答的问题：
 
 - 算子生成与验证在 AMD 后端能不能达到与原后端可比的正确率？
-- Strix Halo 与 R9700 上单算子和 SGLang 端到端的加速比各是多少？
+- Strix Halo、R9700 与 W7900 上单算子和 SGLang 端到端的加速比各是多少？
 - 多后端抽象会不会让生成质量或调优空间明显变差？
 
 第一步（不依赖大算力也能先做的）：
@@ -54,7 +54,7 @@ python3 src/env_probe.py --output results/env_probe.json
 
 ## 阻塞与所需资源
 
-- AMD Strix Halo 或 R9700 算力（待向 Mentor 确认获取方式）
+- AMD Strix Halo、R9700 或 W7900 算力（待向 Mentor 确认获取方式）
 - 本机只有 NVIDIA 笔记本 GPU，不能代替 AMD 实测
 
 探针会按 `topic_config.json` 逐项检查所需 Python 包、系统命令和本地数据路径，缺什么看探针输出，不凭印象判断。

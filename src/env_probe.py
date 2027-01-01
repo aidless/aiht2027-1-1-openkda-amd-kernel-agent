@@ -1,7 +1,8 @@
 """立项环境探针：只报告本机缺件，不把缺件洗成通过。
 
 用途是开工前量清楚「这个课题在本机缺什么」：Python 包、系统命令、
-本地数据路径和 GPU 工具，逐项给出 found / missing / not_found / unknown。
+本地数据路径和 GPU（NVIDIA 走 nvidia-smi，AMD 走 KFD sysfs 拓扑），
+逐项给出 found / missing / not_found / unknown。
 探针跑通只代表清单本身可读，不代表课题本身可行。
 """
 
@@ -73,6 +74,68 @@ def gpu_status() -> dict:
     return {"kind": "gpu", "name": "nvidia-smi", "status": "found", "detail": first_line}
 
 
+KFD_NODES = Path("/sys/class/kfd/kfd/topology/nodes")
+DRI_DIR = Path("/dev/dri")
+
+
+def gfx_name(target_version: int) -> str:
+    """KFD gfx_target_version（如 110000 / 120001 / 90010）转 LLVM 目标名 gfx1100 / gfx1201 / gfx90a。"""
+    major, minor, stepping = target_version // 10000, (target_version // 100) % 100, target_version % 100
+    return f"gfx{major}{minor:x}{stepping:x}"
+
+
+def _read_properties(path: Path) -> dict[str, int]:
+    props: dict[str, int] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        key, _, value = line.partition(" ")
+        if value.strip().lstrip("-").isdigit():
+            props[key] = int(value)
+    return props
+
+
+def amd_gpus(nodes_dir: Path = KFD_NODES, dri_dir: Path = DRI_DIR) -> list[dict]:
+    """列出本进程可访问的 AMD GPU：KFD 拓扑里 gfx_target_version 非 0 且对应 renderD 节点存在。
+
+    sysfs 拓扑在容器里不做命名空间隔离，所以必须用 /dev/dri/renderD* 判断实际可见的卡。
+    """
+    gpus: list[dict] = []
+    if not nodes_dir.is_dir():
+        return gpus
+    for node in sorted(nodes_dir.iterdir(), key=lambda p: int(p.name) if p.name.isdigit() else -1):
+        prop_file = node / "properties"
+        if not prop_file.is_file():
+            continue
+        try:
+            props = _read_properties(prop_file)
+        except OSError:
+            continue
+        target = props.get("gfx_target_version", 0)
+        minor = props.get("drm_render_minor", 0)
+        if target == 0 or not (dri_dir / f"renderD{minor}").exists():
+            continue
+        gpus.append({
+            "node": node.name,
+            "arch": gfx_name(target),
+            "render_node": f"renderD{minor}",
+            "device_id": hex(props.get("device_id", 0)),
+            "wavefront_size": props.get("wave_front_size"),
+            "simd_count": props.get("simd_count"),
+        })
+    return gpus
+
+
+def amd_gpu_status(nodes_dir: Path = KFD_NODES, dri_dir: Path = DRI_DIR) -> dict:
+    """AMD GPU 走 KFD sysfs，不依赖 amd-smi/rocm-smi（ROCm 运行时镜像里常常没有）。"""
+    if not nodes_dir.is_dir():
+        return {"kind": "gpu", "name": "amd-kfd", "status": "not_found", "detail": "无 /sys/class/kfd（无 AMD 驱动）", "gpus": []}
+    gpus = amd_gpus(nodes_dir, dri_dir)
+    if not gpus:
+        return {"kind": "gpu", "name": "amd-kfd", "status": "not_found", "detail": "KFD 存在但本进程无可访问的 renderD 节点", "gpus": []}
+    archs = sorted({g["arch"] for g in gpus})
+    detail = f"{len(gpus)} 张可见: " + ", ".join(f"{g['arch']}({g['render_node']})" for g in gpus)
+    return {"kind": "gpu", "name": "amd-kfd", "status": "found", "detail": detail, "archs": archs, "gpus": gpus}
+
+
 def path_status(repo_root: Path, relative_path: str) -> dict:
     """相对仓库根目录查路径在不在，探针不访问仓库外的路径。"""
     target = repo_root / relative_path
@@ -87,6 +150,7 @@ def build_report(config: dict, repo_root: Path) -> dict:
     items += [command_status(name) for name in config.get("required_commands", [])]
     items += [path_status(repo_root, rel) for rel in config.get("required_paths", [])]
     items.append(gpu_status())
+    items.append(amd_gpu_status())
 
     summary: dict[str, int] = {}
     for item in items:
